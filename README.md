@@ -28,17 +28,20 @@ Plus **Config → Locale**: English, Español, Deutsch, Italiano. Only the exten
 
 ### Install (2 minutes)
 
-Works in Chromium browsers: **Opera, Chrome, Edge, Brave**.
+Works in **Opera, Chrome, Edge and Brave**. You only do this once.
 
-1. Download **`sc-intel-1.0.0.zip`** from the [latest release](../../releases/latest).
-2. Unzip it into a folder you will keep (for example `Documents/sc-intel`). The folder must contain `manifest.json`.
-3. Open the extensions page: `opera://extensions` (Opera), `chrome://extensions` (Chrome), `edge://extensions` (Edge).
-4. Turn on **Developer mode**.
-5. Click **Load unpacked** and choose the unzipped folder.
-6. Open the game in your browser, log in and **reload the page**. The panel appears on the left.
+1. **Download.** Open the [release page](../../releases/latest). Scroll down to **Assets** and click **`sc-intel-1.0.0.zip`**. (Do not click "Source code".)
+2. **Unzip.** Open your Downloads folder, right-click the zip, choose **Extract All…**, then click **Extract**. Move the new folder somewhere you will not delete, for example Documents. *Do not delete it later: the extension lives in that folder.*
+3. **Open the extensions page.** Click the address bar at the top of the browser, type the line for your browser and press Enter:
+   * Opera: `opera://extensions`
+   * Chrome: `chrome://extensions`
+   * Edge: `edge://extensions`
+4. **Turn on Developer mode.** It is a switch: top-right corner in Opera and Chrome, bottom-left in Edge. It must be on (blue/coloured).
+5. **Click Load unpacked.** After step 4 this button appears at the top-left of the page. A window opens: pick the folder from step 2 (the one with `manifest.json` inside) and click **Select Folder**.
+6. **Open the game and press F5** (reload). The SC Intel panel shows up on the left side of the game.
 
-**Update:** download the new zip, unzip it over the same folder, then press the reload icon on the extension's card and reload the game.
-**Language:** open the last menu item (gear), then *Locale*.
+**Updating later:** download the new zip, extract it over the same folder (say yes to replace), then on the extensions page click the round **reload arrow** on the SC Intel card, and press F5 in the game.
+**Language:** in the panel, click the last icon at the bottom of the left menu (the gear, *Config*), then pick your language.
 
 ### Privacy
 
@@ -71,17 +74,20 @@ Un panel a la izquierda del juego: **Mapa** (mapa actual y lista de mapas con **
 
 ### Instalación (2 minutos)
 
-Funciona en navegadores Chromium: **Opera, Chrome, Edge, Brave**.
+Funciona en **Opera, Chrome, Edge y Brave**. Solo se hace una vez.
 
-1. Descarga **`sc-intel-1.0.0.zip`** de la [última versión (Releases)](../../releases/latest).
-2. Descomprímelo en una carpeta que vayas a conservar (por ejemplo `Documentos/sc-intel`). Dentro debe estar `manifest.json`.
-3. Abre la página de extensiones: `opera://extensions` (Opera), `chrome://extensions` (Chrome) o `edge://extensions` (Edge).
-4. Activa el **Modo desarrollador**.
-5. Pulsa **Cargar descomprimida** (*Load unpacked*) y elige la carpeta descomprimida.
-6. Abre el juego en el navegador, inicia sesión y **recarga la página**. El panel aparece a la izquierda.
+1. **Descarga.** Abre la [página de la versión](../../releases/latest). Baja hasta **Assets** y pulsa **`sc-intel-1.0.0.zip`**. (No pulses "Source code".)
+2. **Descomprime.** Abre tu carpeta Descargas, clic derecho sobre el zip, **Extraer todo…** y pulsa **Extraer**. Mueve la carpeta nueva a un sitio donde no la borres, por ejemplo Documentos. *No la borres después: la extensión vive en esa carpeta.*
+3. **Abre la página de extensiones.** Pulsa en la barra de direcciones arriba del navegador, escribe la línea de tu navegador y pulsa Enter:
+   * Opera: `opera://extensions`
+   * Chrome: `chrome://extensions`
+   * Edge: `edge://extensions`
+4. **Activa el Modo desarrollador.** Es un interruptor: arriba a la derecha en Opera y Chrome, abajo a la izquierda en Edge. Debe quedar activado (de color).
+5. **Pulsa Cargar descomprimida** (*Load unpacked*). Tras el paso 4 este botón aparece arriba a la izquierda. Se abre una ventana: elige la carpeta del paso 2 (la que contiene `manifest.json`) y pulsa **Seleccionar carpeta**.
+6. **Abre el juego y pulsa F5** (recargar). El panel de SC Intel aparece a la izquierda del juego.
 
-**Actualizar:** descarga el nuevo zip, descomprímelo sobre la misma carpeta, pulsa el icono de recargar de la extensión y recarga el juego.
-**Idioma:** último elemento del menú (engranaje) → *Idioma*.
+**Actualizar:** descarga el nuevo zip, extráelo sobre la misma carpeta (di que sí a reemplazar), en la página de extensiones pulsa la **flecha redonda de recargar** en la tarjeta de SC Intel y pulsa F5 en el juego.
+**Idioma:** en el panel, pulsa el último icono del menú de la izquierda (el engranaje, *Config*) y elige tu idioma.
 
 ### Privacidad y condiciones
 
@@ -97,17 +103,20 @@ Ein Panel links im Spiel: **Karte** (aktuelle Karte und Kartenliste mit **angehe
 
 ### Installation (2 Minuten)
 
-Funktioniert in Chromium-Browsern: **Opera, Chrome, Edge, Brave**.
+Funktioniert in **Opera, Chrome, Edge und Brave**. Das machst du nur einmal.
 
-1. Lade **`sc-intel-1.0.0.zip`** aus dem [neuesten Release](../../releases/latest) herunter.
-2. Entpacke es in einen Ordner, den du behältst (z. B. `Dokumente/sc-intel`). Darin muss `manifest.json` liegen.
-3. Öffne die Erweiterungsseite: `opera://extensions` (Opera), `chrome://extensions` (Chrome) oder `edge://extensions` (Edge).
-4. Aktiviere den **Entwicklermodus**.
-5. Klicke auf **Entpackte Erweiterung laden** (*Load unpacked*) und wähle den entpackten Ordner.
-6. Öffne das Spiel im Browser, melde dich an und **lade die Seite neu**. Das Panel erscheint links.
+1. **Herunterladen.** Öffne die [Release-Seite](../../releases/latest). Scrolle zu **Assets** und klicke auf **`sc-intel-1.0.0.zip`**. (Nicht auf „Source code“ klicken.)
+2. **Entpacken.** Öffne den Ordner Downloads, Rechtsklick auf die Zip-Datei, **Alle extrahieren…**, dann **Extrahieren**. Verschiebe den neuen Ordner an einen Ort, an dem du ihn nicht löschst, z. B. Dokumente. *Lösche ihn später nicht: die Erweiterung liegt in diesem Ordner.*
+3. **Erweiterungsseite öffnen.** Klicke oben im Browser in die Adressleiste, tippe die Zeile für deinen Browser und drücke Enter:
+   * Opera: `opera://extensions`
+   * Chrome: `chrome://extensions`
+   * Edge: `edge://extensions`
+4. **Entwicklermodus einschalten.** Das ist ein Schalter: in Opera und Chrome oben rechts, in Edge unten links. Er muss an sein (farbig).
+5. **Auf „Entpackte Erweiterung laden“ klicken** (*Load unpacked*). Nach Schritt 4 erscheint dieser Knopf oben links. Es öffnet sich ein Fenster: wähle den Ordner aus Schritt 2 (mit `manifest.json` darin) und klicke **Ordner auswählen**.
+6. **Spiel öffnen und F5 drücken** (neu laden). Das SC-Intel-Panel erscheint links im Spiel.
 
-**Update:** neues Zip herunterladen, über denselben Ordner entpacken, das Neuladen-Symbol der Erweiterung drücken und das Spiel neu laden.
-**Sprache:** letzter Menüpunkt (Zahnrad) → *Sprache*.
+**Update später:** neues Zip herunterladen, über denselben Ordner entpacken (Ersetzen bestätigen), auf der Erweiterungsseite den runden **Neuladen-Pfeil** bei SC Intel klicken und im Spiel F5 drücken.
+**Sprache:** im Panel das letzte Symbol unten im linken Menü anklicken (das Zahnrad, *Config*) und deine Sprache wählen.
 
 ### Datenschutz und Spielregeln
 
@@ -123,17 +132,20 @@ Un pannello a sinistra nel gioco: **Mappa** (mappa attuale ed elenco delle mappe
 
 ### Installazione (2 minuti)
 
-Funziona nei browser Chromium: **Opera, Chrome, Edge, Brave**.
+Funziona su **Opera, Chrome, Edge e Brave**. Si fa una volta sola.
 
-1. Scarica **`sc-intel-1.0.0.zip`** dall'[ultima release](../../releases/latest).
-2. Decomprimilo in una cartella che conserverai (ad esempio `Documenti/sc-intel`). Dentro deve esserci `manifest.json`.
-3. Apri la pagina delle estensioni: `opera://extensions` (Opera), `chrome://extensions` (Chrome) o `edge://extensions` (Edge).
-4. Attiva la **Modalità sviluppatore**.
-5. Premi **Carica estensione non pacchettizzata** (*Load unpacked*) e scegli la cartella decompressa.
-6. Apri il gioco nel browser, accedi e **ricarica la pagina**. Il pannello compare a sinistra.
+1. **Scarica.** Apri la [pagina della release](../../releases/latest). Scorri fino a **Assets** e clicca **`sc-intel-1.0.0.zip`**. (Non cliccare "Source code".)
+2. **Decomprimi.** Apri la cartella Download, clic destro sullo zip, **Estrai tutto…**, poi **Estrai**. Sposta la nuova cartella in un posto dove non la cancellerai, ad esempio Documenti. *Non cancellarla dopo: l'estensione vive in quella cartella.*
+3. **Apri la pagina delle estensioni.** Clicca la barra degli indirizzi in alto nel browser, scrivi la riga del tuo browser e premi Invio:
+   * Opera: `opera://extensions`
+   * Chrome: `chrome://extensions`
+   * Edge: `edge://extensions`
+4. **Attiva la Modalità sviluppatore.** È un interruttore: in alto a destra su Opera e Chrome, in basso a sinistra su Edge. Deve essere acceso (colorato).
+5. **Clicca Carica estensione non pacchettizzata** (*Load unpacked*). Dopo il punto 4 questo pulsante compare in alto a sinistra. Si apre una finestra: scegli la cartella del punto 2 (quella con dentro `manifest.json`) e clicca **Seleziona cartella**.
+6. **Apri il gioco e premi F5** (ricarica). Il pannello SC Intel compare a sinistra nel gioco.
 
-**Aggiornamento:** scarica il nuovo zip, decomprimilo sulla stessa cartella, premi l'icona di ricarica dell'estensione e ricarica il gioco.
-**Lingua:** ultima voce del menu (ingranaggio) → *Lingua*.
+**Aggiornare dopo:** scarica il nuovo zip, estrailo sulla stessa cartella (conferma la sostituzione), nella pagina delle estensioni clicca la **freccia rotonda di ricarica** sulla scheda di SC Intel e premi F5 nel gioco.
+**Lingua:** nel pannello clicca l'ultima icona in fondo al menu a sinistra (l'ingranaggio, *Config*) e scegli la tua lingua.
 
 ### Privacy e regole del gioco
 
