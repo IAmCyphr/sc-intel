@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "SC Intel",
+  "version": "1.0.0",
+  "description": "What you and your team can see, in one panel.",
+  "content_scripts": [
+    { "matches": ["https://www.strategycombat.com/*"], "js": ["src/assets.js"], "run_at": "document_start" },
+    {
+      "matches": ["https://www.strategycombat.com/*"],
+      "js": ["src/strings.js", "src/i18n.js", "src/model.js", "src/memory.js", "src/reserves.js", "src/summary.js", "src/troops.js", "src/battles.js", "src/squads.js", "src/resets.js", "src/inventory.js", "src/cranes.js", "src/pinboard.js", "src/marks.js", "src/game.js", "src/styles.js", "src/overview.js", "src/fights.js", "src/roster.js", "src/progression.js", "src/changes.js", "src/layers.js", "src/config.js", "src/atlas.js", "src/panel.js", "src/main.js"],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    }
+  ],
+  "web_accessible_resources": [{ "resources": ["fonts/*.woff2"], "matches": ["https://www.strategycombat.com/*"] }]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "sc-intel",
+  "version": "1.0.0",
+  "description": "Browser extension: what you and your team can see, in one panel.",
+  "license": "MIT",
+  "private": true,
+  "scripts": { "test": "node --test test/*.test.js" }
+}
