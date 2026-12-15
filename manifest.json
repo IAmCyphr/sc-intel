@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SC Intel",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "What you and your team can see, in one panel.",
   "content_scripts": [
     { "matches": ["https://www.strategycombat.com/*"], "js": ["src/assets.js"], "run_at": "document_start" },

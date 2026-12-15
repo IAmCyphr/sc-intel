@@ -19,14 +19,17 @@
     const jump = flat(game.jumpto);
     const [, y, x] = match(select, /jumpto\(1277\*([\w$]+)\[i\]\+([\w$]+)\[i\]\)/, "positions");
     const [, typeCount] = match(select, /gpea=([\w$]+)\[i\]\/Dn/, "unit counts");
-    const [, owner, me] = match(toBase, /&&([\w$]+)\[e\]==(\d+)/, "owners");
+    const [, owner, me] = match(toBase, /&&([\w$]+)\[[\w$]+\]==(\d+)/, "owners");
+    // the team list (a player's team is team[player] - player) and where bases end and units begin
+    const [, teamList] = match(toBase, /([\w$]+)\[([\w$]+)\[([\w$]+)\]\]-\2\[\3\]==\1\[\d+\]-\d+/, "teams");
+    const [, , baseLimit] = match(toBase, /for\(([\w$]+)=([\w$]+);\1<=([\w$]+)&&\(/, "base limit");
     const [, tileWidth] = match(jump, /x=n%1277\*([\w$]+)/, "tile width");
     const [, tileHeight] = match(jump, /\/1277\)\*([\w$]+)/, "tile height");
     const [, screenWidth] = match(jump, /x-=[\w$]+\(([\w$]+)\/2\)/, "screen width");
     const [, screenHeight] = match(jump, /y-=[\w$]+\(([\w$]+)\/2\)/, "screen height");
     const [, cameraX] = match(jump, /([\w$]+)=x,/, "camera x");
     const [, cameraY] = match(jump, /,([\w$]+)=y,/, "camera y");
-    return { x, y, typeCount, owner, me: Number(me), tileWidth, tileHeight, screenWidth, screenHeight, cameraX, cameraY };
+    return { x, y, typeCount, owner, team: teamList, baseLimit, me: Number(me), tileWidth, tileHeight, screenWidth, screenHeight, cameraX, cameraY };
   }
 
   // How the game unpacks a base's buildings from a server record. These sit in the record reader,
@@ -163,9 +166,9 @@
 
   // Unit groups the game is showing. Anything hidden or jammed has no real owner and is skipped.
   function readUnits(game, names, sideOf) {
-    const teamOf = (id) => (game.Lp[id] === undefined ? undefined : game.Lp[id] - id);
+    const teamOf = (id) => (game[names.team][id] === undefined ? undefined : game[names.team][id] - id);
     const units = [];
-    for (let id = game.UF; id < SLOTS; id += 1) {
+    for (let id = game[names.baseLimit]; id < SLOTS; id += 1) {
       const typeCount = game[names.typeCount][id];
       if (!(typeCount > 0)) continue;
       const owner = game[names.owner][id];
@@ -187,8 +190,8 @@
         sprite: sprite(type),
         stats: typeStats(game, names.stats, type),
         ammo: ammoLeft(game, names, id, type, typeCount % game.Dn),
-        name: game.Na[owner] || "Unknown player",
-        alliance: (game.Lp[owner] !== undefined && game.DH?.[game.Lp[owner] - owner]) || "",
+        name: game.Na?.[owner] || "Unknown player",
+        alliance: (game[names.team][owner] !== undefined && game.DH?.[game[names.team][owner] - owner]) || "",
       });
     }
     return units;
@@ -262,7 +265,7 @@
   // own selection mode sets it. Only your own live groups; nothing is sent and no order is given.
   function selectGroups(game, names, ids) {
     if (!names.selected || !game.sel) return;
-    const own = ids.filter((id) => id >= game.UF && game[names.typeCount][id] > 0 && game[names.owner][id] === names.me);
+    const own = ids.filter((id) => id >= game[names.baseLimit] && game[names.typeCount][id] > 0 && game[names.owner][id] === names.me);
     own.forEach((id, i) => { game.sel[i] = id; });
     game[names.selected] = own.length;
   }
@@ -287,7 +290,7 @@
   // Every base and group whose owner the game is showing, with its target.
   function readFighters(game, names, sideOf) {
     if (!names.target) return [];
-    const teamOf = (id) => (game.Lp[id] === undefined ? undefined : game.Lp[id] - id);
+    const teamOf = (id) => (game[names.team][id] === undefined ? undefined : game[names.team][id] - id);
     const objects = [];
     for (let id = 1; id < SLOTS; id += 1) {
       const typeCount = game[names.typeCount][id];
@@ -295,12 +298,12 @@
       const owner = game[names.owner][id];
       const side = sideOf({ owner }, names.me, teamOf);
       if (side !== "mine" && side !== "ally" && side !== "enemy") continue;
-      const base = id < game.UF;
+      const base = id < game[names.baseLimit];
       objects.push({
         id,
         side,
         base,
-        name: game.Na[owner] || (side === "mine" ? "You" : "Unknown player"),
+        name: game.Na?.[owner] || (side === "mine" ? "You" : "Unknown player"),
         what: base ? "base" : game.pnam?.[Math.floor(typeCount / game.Dn)] || "Unknown troop",
         count: typeCount % game.Dn,
         // for a base this is the flak currently taking the damage, as the game prints it
@@ -433,9 +436,9 @@
     const xs = game[names.x];
     const ys = game[names.y];
     const counts = game[names.typeCount];
-    const teamOf = (id) => game.Lp[id] - id;
+    const teamOf = (id) => game[names.team][id] - id;
     const bases = [];
-    for (let i = 1; i < game.UF; i += 1) {
+    for (let i = 1; i < game[names.baseLimit]; i += 1) {
       if (!owner[i] || !(xs[i] || ys[i])) continue;
       const base = { id: i, x: xs[i], y: ys[i], owner: owner[i] };
       base.side = sideOf(base, names.me, teamOf);

@@ -1,6 +1,6 @@
 {
   "name": "sc-intel",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Browser extension: what you and your team can see, in one panel.",
   "license": "MIT",
   "private": true,

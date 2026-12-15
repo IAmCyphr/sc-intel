@@ -30,7 +30,7 @@ Plus **Config → Locale**: English, Español, Deutsch, Italiano. Only the exten
 
 Works in **Opera, Chrome, Edge and Brave**. You only do this once.
 
-1. **Download.** Open the [release page](../../releases/latest). Scroll down to **Assets** and click **`sc-intel-1.0.0.zip`**. (Do not click "Source code".)
+1. **Download.** Open the [release page](../../releases/latest). Scroll down to **Assets** and click **`sc-intel-1.0.1.zip`**. (Do not click "Source code".)
 2. **Unzip.** Open your Downloads folder, right-click the zip, choose **Extract All…**, then click **Extract**. Move the new folder somewhere you will not delete, for example Documents. *Do not delete it later: the extension lives in that folder.*
 3. **Open the extensions page.** Click the address bar at the top of the browser, type the line for your browser and press Enter:
    * Opera: `opera://extensions`
@@ -76,7 +76,7 @@ Un panel a la izquierda del juego: **Mapa** (mapa actual y lista de mapas con **
 
 Funciona en **Opera, Chrome, Edge y Brave**. Solo se hace una vez.
 
-1. **Descarga.** Abre la [página de la versión](../../releases/latest). Baja hasta **Assets** y pulsa **`sc-intel-1.0.0.zip`**. (No pulses "Source code".)
+1. **Descarga.** Abre la [página de la versión](../../releases/latest). Baja hasta **Assets** y pulsa **`sc-intel-1.0.1.zip`**. (No pulses "Source code".)
 2. **Descomprime.** Abre tu carpeta Descargas, clic derecho sobre el zip, **Extraer todo…** y pulsa **Extraer**. Mueve la carpeta nueva a un sitio donde no la borres, por ejemplo Documentos. *No la borres después: la extensión vive en esa carpeta.*
 3. **Abre la página de extensiones.** Pulsa en la barra de direcciones arriba del navegador, escribe la línea de tu navegador y pulsa Enter:
    * Opera: `opera://extensions`
@@ -105,7 +105,7 @@ Ein Panel links im Spiel: **Karte** (aktuelle Karte und Kartenliste mit **angehe
 
 Funktioniert in **Opera, Chrome, Edge und Brave**. Das machst du nur einmal.
 
-1. **Herunterladen.** Öffne die [Release-Seite](../../releases/latest). Scrolle zu **Assets** und klicke auf **`sc-intel-1.0.0.zip`**. (Nicht auf „Source code“ klicken.)
+1. **Herunterladen.** Öffne die [Release-Seite](../../releases/latest). Scrolle zu **Assets** und klicke auf **`sc-intel-1.0.1.zip`**. (Nicht auf „Source code“ klicken.)
 2. **Entpacken.** Öffne den Ordner Downloads, Rechtsklick auf die Zip-Datei, **Alle extrahieren…**, dann **Extrahieren**. Verschiebe den neuen Ordner an einen Ort, an dem du ihn nicht löschst, z. B. Dokumente. *Lösche ihn später nicht: die Erweiterung liegt in diesem Ordner.*
 3. **Erweiterungsseite öffnen.** Klicke oben im Browser in die Adressleiste, tippe die Zeile für deinen Browser und drücke Enter:
    * Opera: `opera://extensions`
@@ -134,7 +134,7 @@ Un pannello a sinistra nel gioco: **Mappa** (mappa attuale ed elenco delle mappe
 
 Funziona su **Opera, Chrome, Edge e Brave**. Si fa una volta sola.
 
-1. **Scarica.** Apri la [pagina della release](../../releases/latest). Scorri fino a **Assets** e clicca **`sc-intel-1.0.0.zip`**. (Non cliccare "Source code".)
+1. **Scarica.** Apri la [pagina della release](../../releases/latest). Scorri fino a **Assets** e clicca **`sc-intel-1.0.1.zip`**. (Non cliccare "Source code".)
 2. **Decomprimi.** Apri la cartella Download, clic destro sullo zip, **Estrai tutto…**, poi **Estrai**. Sposta la nuova cartella in un posto dove non la cancellerai, ad esempio Documenti. *Non cancellarla dopo: l'estensione vive in quella cartella.*
 3. **Apri la pagina delle estensioni.** Clicca la barra degli indirizzi in alto nel browser, scrivi la riga del tuo browser e premi Invio:
    * Opera: `opera://extensions`

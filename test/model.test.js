@@ -3,8 +3,8 @@ const assert = require("node:assert");
 const model = require("../src/model.js");
 const game = require("../src/game.js");
 
-const ME = 7001;
-const teamOf = (id) => ({ 7001: 1, 5: 1, 9: 2 })[id];
+const ME = 4777;
+const teamOf = (id) => ({ 4777: 1, 5: 1, 9: 2 })[id];
 const base = (owner, x = 0, y = 0) => ({ id: owner, owner, x, y });
 
 test("sides: special owners, mine, ally, enemy", () => {
@@ -44,9 +44,9 @@ test("the base in view is listed first, whatever the filter", () => {
 });
 
 test("unseen bases keep unknown flaks", () => {
-  const names = { owner: "o", x: "x", y: "y", typeCount: "t", me: ME };
+  const names = { owner: "o", x: "x", y: "y", typeCount: "t", team: "Lp", baseLimit: "UF", me: ME };
   const world = { UF: 3, Dn: 50, o: [0, 12, 9], x: [0, 1, 2], y: [0, 1, 2], t: [0, 63, 113],
-    Lp: { 7001: 7002, 9: 11 }, Na: { 9: "FOE" }, DH: { 2: "THEM" } };
+    Lp: { 4777: 4778, 9: 11 }, Na: { 9: "FOE" }, DH: { 2: "THEM" } };
   const rows = game.readBases(world, names, model.sideOf);
   assert.strictEqual(rows[0].flaks, null);
   assert.deepStrictEqual([rows[1].name, rows[1].alliance, rows[1].flaks], ["FOE", "THEM", 13]);
@@ -58,6 +58,17 @@ test("buildings are read from how the game unpacks them", () => {
   const found = game.resolveBuildings(["function z(){}", reader, firing]);
   assert.deepStrictEqual(found, { sight: "Aa", jammer: "Bb", detector: "Cc", flakLevel: "Dd" });
   assert.deepStrictEqual(game.resolveBuildings([]), { sight: null, jammer: null, detector: null, flakLevel: null });
+});
+
+test("names are found in the game's own code (copied from the live game, Dec 2026)", () => {
+  const src = (text) => ({ toString: () => text });
+  const names = game.resolveNames({
+    jumptobase: src("function jumptobase(){if(!(1==nojumptobase||frem-lastuserscroll<300)){for(var i,n=100,t=0,t=1;t<=Lt&&!(1<=Da[t]&&HK[t]==10174);t++);if(3==noob)for(t=CO;t<=Lt&&(HK[t]!=10174||351!=Da[t]);t++);if(t==Lt+1&&6<mapnr)for(t=1;t<=Lt&&!(1<=Da[t]&&Ab[HK[t]]-HK[t]==Ab[10174]-10174);t++);1<=t&&t<Lt&&(i=PK[t]*Nu,n=WO[t]*Tn,anker=t,i-=K(YM/2),Ao=i,WN=n)}}"),
+    salbetwas: src("function salbetwas(i){if(1==selmodus){}else jumpto(1277*WO[i]+PK[i]),closehint(),gpea=Da[i]/Dn|0}"),
+    jumpto: src("function jumpto(n){x=n%1277*Nu,y=K(n/1277)*Tn,anker=i,x-=K(YM/2),y-=K(ZP/2),Ao=x,WN=y,Va=1}"),
+  });
+  assert.deepStrictEqual(names, { x: "PK", y: "WO", typeCount: "Da", owner: "HK", team: "Ab", baseLimit: "CO", me: 10174,
+    tileWidth: "Nu", tileHeight: "Tn", screenWidth: "YM", screenHeight: "ZP", cameraX: "Ao", cameraY: "WN" });
 });
 
 test("a changed game is reported, not guessed", () => {

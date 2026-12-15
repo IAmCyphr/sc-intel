@@ -36,6 +36,8 @@ svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .panel{border-radius:0 6px 6px 0;overflow:hidden}
 /* the drawer glides in and out */
 .wrap{transition:transform .38s cubic-bezier(.22,1,.36,1)}
+/* the wrapper is a tall empty box next to the alert: let clicks fall through it to the game */
+.wrap{pointer-events:none}.panel,.rail,.notice{pointer-events:auto}
 .panel{transition:visibility 0s}
 .wrap.closed{transform:translateX(calc(-1 * (var(--side) + var(--width) + 1px)))}
 .closed .panel{visibility:hidden;transition:visibility 0s .38s}
