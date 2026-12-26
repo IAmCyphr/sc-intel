@@ -16,9 +16,10 @@
   const FILTERS = {
     // an unseen base may be an enemy, so it is listed too, marked unknown
     Enemy: (base) => base.side === "enemy" || base.side === "unseen",
-    Open: (base) => base.side === "grey" || base.side === "yellow",
-    All: () => true,
+    // your team's bases, yours included
+    Team: (base) => base.side === "ally" || base.side === "mine",
     Mine: (base) => base.side === "mine",
+    All: () => true,
   };
 
   const PARKED_WITHIN = 22; // tiles from a base; each group counts for its closest base only
@@ -94,25 +95,42 @@
   const HERE_RADIUS = 8; // tiles from the middle of the screen
 
   // The base being looked at, whatever its side, followed by the nearest others from the filter.
-  function listed(bases, view, filter, limit) {
+  // `levels`: flak levels to keep (a Set). A base whose level is unknown is left out while any is chosen.
+  function listed(all, view, filter, limit, levels) {
+    const bases = all.filter((base) => !base.home); // home bases are never listed
+    const keep = (base) => !levels?.size || levels.has(base.flakLevel);
     // under the base in view come its neighbours, nearest first
     const rest = (some) => nearest(some, view, filter, filter === "Mine" ? Infinity : limit - 1);
     const [closest] = nearest(bases, view, "All", 1);
-    if (!closest || closest.distance > HERE_RADIUS) return filter === "Mine" ? mine(bases, view) : nearest(bases, view, filter, limit);
-    const others = rest(bases.filter((base) => base.id !== closest.id));
+    if (!closest || closest.distance > HERE_RADIUS) {
+      const wanted = bases.filter(keep);
+      return filter === "Mine" ? mine(wanted, view) : nearest(wanted, view, filter, limit);
+    }
+    const others = rest(bases.filter((base) => base.id !== closest.id && keep(base)));
     return [{ ...closest, current: true, distance: 0, direction: null }, ...others];
   }
 
   function counts(bases) {
-    const total = { all: bases.length, enemy: 0, seen: 0 };
-    for (const base of bases) {
+    const away = bases.filter((base) => !base.home); // home bases are not counted
+    const total = { all: away.length, enemy: 0, seen: 0 };
+    for (const base of away) {
       if (base.side === "enemy") total.enemy += 1;
       if (base.side !== "unseen") total.seen += 1;
     }
     return total;
   }
 
-  const api = { parked, sideOf, distance, direction, nearest, mine, listed, counts, FILTERS };
+  // A sheet of your team's bases (yours and allies', home bases left out) that Excel opens.
+  function teamCsv(bases, map) {
+    const cell = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+    const rows = bases.filter((base) => !base.home && (base.side === "mine" || base.side === "ally"))
+      .sort((a, b) => a.side.localeCompare(b.side) || a.name.localeCompare(b.name) || a.id - b.id);
+    const lines = [["Map", "Side", "Player", "Alliance", "X", "Y", "Flaks", "Flak level"], ...rows.map((base) =>
+      [map, base.side === "mine" ? "Yours" : "Ally", base.name, base.alliance, base.x, base.y, base.flaks, base.flakLevel])];
+    return `\ufeff${lines.map((line) => line.map(cell).join(",")).join("\r\n")}\r\n`;
+  }
+
+  const api = { teamCsv, parked, sideOf, distance, direction, nearest, mine, listed, counts, FILTERS };
   if (typeof module !== "undefined") module.exports = api;
   else root.SCIntel = Object.assign(root.SCIntel || {}, { model: api });
 })(globalThis);

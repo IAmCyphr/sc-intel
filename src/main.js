@@ -1,6 +1,6 @@
 // Wires it together: wait for the game, then keep the list current.
 (function (root) {
-  const { model, memory, reserves, summary, troops, battles, squads, resets, inventory, i18n, pinboard, cranes, marks, game, panel, styles } = root.SCIntel;
+  const { model, memory, reserves, summary, troops, battles, flakrange, squads, resets, inventory, i18n, pinboard, cranes, marks, game, panel, styles } = root.SCIntel;
   const REFRESH_MS = 1000;
   const WATCH_MS = 200; // changes and selections should show at once
   const GIVE_UP_MS = 60000;
@@ -25,11 +25,13 @@
     const choices = ["Map", ...Object.keys(model.FILTERS), "Troops", "Fights", "Changes", "Overlays", "Reserves", "Config"];
     // every visit starts on the Map page
     let filter = "Map";
+    const levelsOn = new Set(); // flak levels chosen in the list
     let lastKey = "";
     const remember = memory.create(root.localStorage);
     const book = reserves.create(root.localStorage);
     const scouts = troops.create(root.localStorage);
     const combat = battles.create(root.localStorage);
+    const reaches = flakrange.create(root.localStorage); // learns how far each flak level shoots
     const saved = squads.create(root.localStorage);
     const tracker = resets.create(root.localStorage);
     const stores = inventory.create(root.localStorage);
@@ -61,6 +63,21 @@
       styles,
       filters: choices,
       onFilter: (name) => { filter = name; tick(); },
+      onLevel: (level) => {
+        if (!levelsOn.delete(level)) levelsOn.add(level);
+        lastKey = "";
+        tick();
+      },
+      onExport: () => {
+        if (!names) return;
+        const map = Number(root.mapnr);
+        const file = new Blob([model.teamCsv(game.readBases(root, names, model.sideOf), map)], { type: "text/csv" });
+        const link = root.document.createElement("a");
+        link.href = URL.createObjectURL(file);
+        link.download = `team-bases-map${map}.csv`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+      },
       onPick: (base) => game.jumpTo(root, base),
       onMap: (map) => game.goToMap(root, map),
       onAway: (place) => game.goTo(root, place),
@@ -130,6 +147,7 @@
         const found = game.resolveNames(root);
         const sources = game.functionSources(root);
         found.buildings = game.resolveBuildings(sources);
+        found.homeStart = game.resolveHome(sources);
         found.timers = game.resolveTimers(sources);
         found.limits = game.resolveLimits(sources);
         found.target = game.resolveTarget(sources);
@@ -143,7 +161,9 @@
       }
       const live = game.readBases(root, names, model.sideOf);
       const map = Number(root.mapnr);
-      const bases = remember(names.me, map, live);
+      // data has arrived once the map has stopped loading and some base shows its owner
+      const settled = !arriving && live.some((base) => base.side !== "unseen");
+      const bases = remember(names.me, map, live, Date.now(), settled);
       // sides as they are now; types also from what was seen before
       const kinds = new Map(bases.map((base) => [base.id, base.kind]));
       const record = tracker(names.me, map, live.filter((base) => !base.home).map((base) => ({ ...base, kind: base.kind || kinds.get(base.id) || base.shape })));
@@ -162,6 +182,7 @@
       mySquads = mySquads.map((squad) => ({ ...squad, editing: squad.number === editing }));
       const fighters = game.readFighters(root, names, model.sideOf);
       const { live: fights, remembered } = combat(map, fighters);
+      reaches.observe(map, fighters);
       return { record, live, bases, stock, watch, fighters, fights, remembered, here: game.readView(root, names), map };
     }
 
@@ -247,7 +268,7 @@
         sites: craneSites, map: data.map, here: data.here,
         shown: layers.cranes.shown(craneSites).map((site) => site.key), all: layers.cranes.all(),
       } : undefined;
-      const rows = stocks || groups || battles || filter === "Map" || filter === "Changes" || filter === "Overlays" || filter === "Config" ? [] : model.listed(data.bases, data.here, filter, ROWS)
+      const rows = stocks || groups || battles || filter === "Map" || filter === "Changes" || filter === "Overlays" || filter === "Config" ? [] : model.listed(data.bases, data.here, filter, ROWS, levelsOn)
           .map((base) => ({ ...base, ...about(data, at, base) }));
       let overview = null;
       let progress = null;
@@ -281,7 +302,7 @@
       const owned = groups ? { types: stores.list(), unchecked: unchecked() } : null;
       const stock = owned && [Math.floor(Date.now() / 30000), owned.types.map((type) => [type.unit, type.total, type.maps.map(({ age, ...place }) => place)]), owned.unchecked.length];
       const logged = filter === "Changes" && [Math.floor(Date.now() / 30000), data.record && [data.record.events, Object.keys(data.record.bases).length]];
-      const key = JSON.stringify([stock, logged, atlas && [pinned.version(), data.map, Math.floor(Date.now() / 15000), atlas.maps.map((entry) => [entry.map, entry.vehicles, entry.groups])], filter === "Overlays" && [layers.cranes.stamp(), data.map, craneSites.map((site) => site.key + site.level)], data.map, filter, totals, rows, shown, facts, seen, attacked, battles, data.watch.loading,
+      const key = JSON.stringify([[...levelsOn], Object.values(reaches.table()).map((kinds) => Object.values(kinds).map((r) => [r.support, r.total])), stock, logged, atlas && [pinned.version(), data.map, Math.floor(Date.now() / 15000), atlas.maps.map((entry) => [entry.map, entry.vehicles, entry.groups])], filter === "Overlays" && [layers.cranes.stamp(), data.map, craneSites.map((site) => site.key + site.level)], data.map, filter, totals, rows, shown, facts, seen, attacked, battles, data.watch.loading,
         progress && [data.map, progress.year, Math.floor(Date.now() / 60000), mySquads],
         battles && data.remembered.map((attack) => [attack.map, attack.x, attack.y, Math.floor(attack.age / 15)])], (field, value) => {
         // countdowns tick by themselves: redraw only when a job starts, ends or changes
@@ -291,7 +312,7 @@
       });
       // redraw only on change, so hover and clicks are not interrupted
       if (key !== lastKey) {
-        view.show({ map: data.map, totals, rows, filter, stocks, overview, groups, attacked, battles, remembered: data.remembered, loading: data.watch.loading, progress, squads: mySquads, changes, owned, atlas, layers: layerPage, locale: i18n.locale(), newest: Number(root.maps) || 0 });
+        view.show({ map: data.map, totals, rows, filter, stocks, overview, groups, attacked, battles, remembered: data.remembered, loading: data.watch.loading, progress, squads: mySquads, changes, owned, atlas, layers: layerPage, locale: i18n.locale(), levels: [...levelsOn], ranges: reaches.table(), newest: Number(root.maps) || 0 });
         outline(); // a redraw starts without outlines
       }
       lastKey = key;

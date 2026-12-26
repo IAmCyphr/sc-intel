@@ -112,7 +112,7 @@
     });
   }
 
-  function create({ styles, filters, onFilter, onPick, onMap, onAway, onNotice, onLocale, onPinMap, onLayerAll, onLayerToggle, onSelect, onSaveSquad, onUseSquad, onDropSquad, onClear }) {
+  function create({ styles, filters, onFilter, onLevel, onExport, onPick, onMap, onAway, onNotice, onLocale, onPinMap, onLayerAll, onLayerToggle, onSelect, onSaveSquad, onUseSquad, onDropSquad, onClear }) {
     const host = element("div");
     host.id = "sc-intel";
     const shadow = host.attachShadow({ mode: "open" });
@@ -213,6 +213,23 @@
       if (base.flaks === null) node.append(element("s", "", "—"));
       else node.append(element("b", "", base.flaks), element("span", "level", `×${base.flakLevel ?? "?"}`));
       return node;
+    }
+
+    // pick flak levels to list; with none picked every base shows
+    function levelBar(chosen) {
+      const bar = element("div", "levelbar");
+      bar.append(element("small", "", t("Flak level")));
+      const chips = element("span", "chips");
+      for (let level = 1; level <= 6; level += 1) {
+        const chip = element("button", chosen.includes(level) ? "on" : "", String(level));
+        chip.addEventListener("click", () => onLevel(level));
+        chips.append(chip);
+      }
+      const save = element("button", "export", t("Export team bases"));
+      save.title = t("Saves your team's bases on this map as a sheet for Excel");
+      save.addEventListener("click", onExport);
+      bar.append(chips, save);
+      return bar;
     }
 
     const kindName = (base) => (base.home ? t("Home base") : base.kind ? t(`${base.kind} base`) : t("Type unknown"));
@@ -316,6 +333,13 @@
         ]));
       }
       if (base.levels) node.append(part(t("Buildings"), buildings(base.levels)));
+      const reach = base.flakLevel && lastShown?.ranges?.[base.flakLevel];
+      if (reach) {
+        node.append(chips([
+          reach.quiet ? chip(t("Flak reach {from} to {to} tiles ({n} sightings)", { from: reach.quiet.from, to: reach.quiet.to, n: reach.quiet.total })) : null,
+          reach.firing ? chip(t("Flak reach on a firing unit {from} to {to} tiles ({n} sightings)", { from: reach.firing.from, to: reach.firing.to, n: reach.firing.total })) : null,
+        ]));
+      }
       node.append(part(t("Troops parked here"), parkedHere(base)));
       return node;
     }
@@ -473,7 +497,7 @@
         if (data.filter === "Troops") return;
         naming = false; // the player went elsewhere
       }
-      const { map, totals, rows, filter, stocks, overview, groups, attacked, battles, remembered, loading, progress, squads, changes, newest, owned, atlas, layers, locale } = data;
+      const { map, totals, rows, filter, levels = [], ranges = {}, stocks, overview, groups, attacked, battles, remembered, loading, progress, squads, changes, newest, owned, atlas, layers, locale } = data;
       lastShown = data;
       unveil();
       const own = filter === "Mine";
@@ -611,7 +635,8 @@
       if (current) scroller.append(card(current, map));
       if (!stocks) scroller.append(element("h2", "listhead", current ? t("Neighbouring bases") : own ? t("Your bases · idle first") : t("Nearest bases")));
       scroller.append(list);
-      content.append(bar, ...(stocks ? [columns()] : []), scroller);
+      const bases = !section && !stocks;
+      content.append(bar, ...(bases ? [levelBar(levels)] : []), ...(stocks ? [columns()] : []), scroller);
       panel.replaceChildren(menu, content);
       scroller.scrollTop = scrolled;
       transition(panel, before);

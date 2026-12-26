@@ -18,18 +18,25 @@
     const toBase = flat(game.jumptobase);
     const jump = flat(game.jumpto);
     const [, y, x] = match(select, /jumpto\(1277\*([\w$]+)\[i\]\+([\w$]+)\[i\]\)/, "positions");
-    const [, typeCount] = match(select, /gpea=([\w$]+)\[i\]\/Dn/, "unit counts");
+    const [, typeCount, stride] = match(select, /gpea=([\w$]+)\[i\]\/([\w$]+)\|0/, "unit counts");
     const [, owner, me] = match(toBase, /&&([\w$]+)\[[\w$]+\]==(\d+)/, "owners");
     // the team list (a player's team is team[player] - player) and where bases end and units begin
     const [, teamList] = match(toBase, /([\w$]+)\[([\w$]+)\[([\w$]+)\]\]-\2\[\3\]==\1\[\d+\]-\d+/, "teams");
     const [, , baseLimit] = match(toBase, /for\(([\w$]+)=([\w$]+);\1<=([\w$]+)&&\(/, "base limit");
-    const [, tileWidth] = match(jump, /x=n%1277\*([\w$]+)/, "tile width");
+    const [, tileWidth] = match(jump, /x=[\w$]+%1277\*([\w$]+)/, "tile width");
     const [, tileHeight] = match(jump, /\/1277\)\*([\w$]+)/, "tile height");
     const [, screenWidth] = match(jump, /x-=[\w$]+\(([\w$]+)\/2\)/, "screen width");
     const [, screenHeight] = match(jump, /y-=[\w$]+\(([\w$]+)\/2\)/, "screen height");
     const [, cameraX] = match(jump, /([\w$]+)=x,/, "camera x");
     const [, cameraY] = match(jump, /,([\w$]+)=y,/, "camera y");
-    return { x, y, typeCount, owner, team: teamList, baseLimit, me: Number(me), tileWidth, tileHeight, screenWidth, screenHeight, cameraX, cameraY };
+    return { x, y, typeCount, stride, owner, team: teamList, baseLimit, me: Number(me), tileWidth, tileHeight, screenWidth, screenHeight, cameraX, cameraY };
+  }
+
+  // Home bases start at an index the game compares against when it draws them with `homebaset`.
+  const HOME_START = /[\w$]+>=([\w$]+)&&(?:0==[\w$]+|[\w$]+<[\w$]+)&&[\w$]+\(.{0,120}?homebaset/;
+
+  function resolveHome(sources) {
+    return sources.map((source) => source.match(HOME_START)).find(Boolean)?.[1] ?? null;
   }
 
   // How the game unpacks a base's buildings from a server record. These sit in the record reader,
@@ -174,7 +181,7 @@
       const owner = game[names.owner][id];
       const side = sideOf({ owner }, names.me, teamOf);
       if (side !== "mine" && side !== "ally" && side !== "enemy") continue;
-      const type = Math.floor(typeCount / game.Dn);
+      const type = Math.floor(typeCount / game[names.stride]);
       units.push({
         id,
         side,
@@ -185,11 +192,11 @@
         health: healthOf(game, names, id),
         // the exact value: a repair adds 0.2%, too small to move the whole percent
         strength: Number(game[names.health]?.[id]) || 0,
-        count: typeCount % game.Dn,
+        count: typeCount % game[names.stride],
         full: game[names.stats?.group]?.[type] || null,
         sprite: sprite(type),
         stats: typeStats(game, names.stats, type),
-        ammo: ammoLeft(game, names, id, type, typeCount % game.Dn),
+        ammo: ammoLeft(game, names, id, type, typeCount % game[names.stride]),
         name: game.Na?.[owner] || "Unknown player",
         alliance: (game[names.team][owner] !== undefined && game.DH?.[game[names.team][owner] - owner]) || "",
       });
@@ -221,7 +228,7 @@
     power: /0==([\w$]+)\[[\w$]+-m100\]\?\([\w$]+=ntxt\[9\]/,
     speed: /gsw=([\w$]+)\[[\w$]+-m100\]/,
     movement: /0!=([\w$]+)\[[\w$]+-m100\]&&-3!=/,
-    ammo: /([\w$]+)\[([\w$]+)\]<typmuni\[[\w$]+\[\2\]\/Dn\|0\]/,
+    ammo: /([\w$]+)\[([\w$]+)\]<typmuni\[[\w$]+\[\2\]\/[\w$]+\|0\]/,
   };
   // the game translates some speed codes through this table
   const SPEEDS = [2, 1, 1.5, 0.5, 0.75, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5];
@@ -304,11 +311,11 @@
         side,
         base,
         name: game.Na?.[owner] || (side === "mine" ? "You" : "Unknown player"),
-        what: base ? "base" : game.pnam?.[Math.floor(typeCount / game.Dn)] || "Unknown troop",
-        count: typeCount % game.Dn,
+        what: base ? "base" : game.pnam?.[Math.floor(typeCount / game[names.stride])] || "Unknown troop",
+        count: typeCount % game[names.stride],
         // for a base this is the flak currently taking the damage, as the game prints it
         health: healthOf(game, names, id),
-        sprite: base ? null : sprite(Math.floor(typeCount / game.Dn)),
+        sprite: base ? null : sprite(Math.floor(typeCount / game[names.stride])),
         flakLevel: base && game[names.buildings?.flakLevel] ? Number(game[names.buildings.flakLevel][id] || 0) + 1 : null,
         x: game[names.x][id],
         y: game[names.y][id],
@@ -386,7 +393,7 @@
     if (!harbor || !train || !game[harbor] || !game[train]) return null;
     if (Number(game[harbor][id]) === 1) return "Harbor";
     if (Number(game[train][id]) === 1) return "Train";
-    return ["Tank", "Tank", "Heli", "Air"][Math.floor(game[names.typeCount][id] / game.Dn) % 4] || null;
+    return ["Tank", "Tank", "Heli", "Air"][Math.floor(game[names.typeCount][id] / game[names.stride]) % 4] || null;
   }
 
   // Four level numbers packed in one word: once for the factories, once for the other buildings.
@@ -446,13 +453,13 @@
       base.name = player ? String(game.Na?.[base.owner] ?? `#${base.owner}`) : "";
       base.alliance = player ? String(game.DH?.[teamOf(base.owner)] ?? "") : "";
       // what we cannot see stays unknown
-      base.flaks = base.side === "unseen" ? null : counts[i] % game.Dn;
+      base.flaks = base.side === "unseen" ? null : counts[i] % game[names.stride];
       const unknown = { sight: null, jammer: null, detector: null, flakLevel: null };
       Object.assign(base, base.side === "unseen" ? unknown : readBuildings(game, names, i));
       if (base.side === "mine") base.timers = readTimers(game, names, i);
-      base.home = i >= game.hUF;
+      base.home = i >= game[names.homeStart];
       // which way the base faces: it decides where its cranes stand
-      base.facing = Math.floor(counts[i] / game.Dn) % 4;
+      base.facing = Math.floor(counts[i] / game[names.stride]) % 4;
       if (base.side === "mine" || base.side === "ally") base.levels = readLevels(game, names, i);
       // the buildings drawn on the map: used to say what kind of base has appeared
       base.shape = kindOf(game, names, i);
@@ -466,7 +473,7 @@
     game.jumpto(POSITION_STRIDE * base.y + base.x);
   }
 
-  const api = { resolveNames, resolveBuildings, resolveTimers, resolveLimits, readStock, readYears, readUnits, readObservers, resolveTarget, resolveStats, resolveSelection, stamp, resolveKinds, resolveLevels, readTimers, resolveExtras, readSelection, selectGroups, resolveHealth, readFighters, goToMap, goTo, secondsLeft, functionSources, readView, readCamera, readBases, jumpTo };
+  const api = { resolveNames, resolveHome, resolveBuildings, resolveTimers, resolveLimits, readStock, readYears, readUnits, readObservers, resolveTarget, resolveStats, resolveSelection, stamp, resolveKinds, resolveLevels, readTimers, resolveExtras, readSelection, selectGroups, resolveHealth, readFighters, goToMap, goTo, secondsLeft, functionSources, readView, readCamera, readBases, jumpTo };
   if (typeof module !== "undefined") module.exports = api;
   else root.SCIntel = Object.assign(root.SCIntel || {}, { game: api });
 })(globalThis);

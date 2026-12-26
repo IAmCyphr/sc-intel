@@ -13,7 +13,8 @@
 
   // Records visible bases, and fills unseen ones from the record. A record only counts for a base
   // at the same position, so data from another map can never be shown.
-  function apply(record, bases, now) {
+  // `settled`: the map's data has arrived, so a base out of sight really is out of sight.
+  function apply(record, bases, now, settled = false) {
     let changed = false;
     const filled = bases.map((base) => {
       const old = record[base.id];
@@ -27,6 +28,14 @@
         return base;
       }
       if (!same || now - old.at > KEEP_MS) return base;
+      // Your own and your team's bases are always in sight. One that is out of sight now has been
+      // taken, so what was saved about it is no longer true. Yellow and grey bases are sent even
+      // without sight, so a hidden one has been taken too.
+      if (settled && ["mine", "ally", "yellow", "grey"].includes(old.side)) {
+        delete record[base.id];
+        changed = true;
+        return base;
+      }
       const recalled = { ...base, seen: age(now - old.at) };
       for (const key of FIELDS) recalled[key] = old[key];
       return recalled;
@@ -37,7 +46,7 @@
   function create(storage) {
     let key = null;
     let record = {};
-    return function remember(me, map, bases, now = Date.now()) {
+    return function remember(me, map, bases, now = Date.now(), settled = false) {
       const wanted = `scintel.memory.${me}.${map}`;
       if (wanted !== key) {
         key = wanted;
@@ -47,7 +56,7 @@
           record = {};
         }
       }
-      const result = apply(record, bases, now);
+      const result = apply(record, bases, now, settled);
       if (result.changed) {
         try {
           storage.setItem(key, JSON.stringify(record));

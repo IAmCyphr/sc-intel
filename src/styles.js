@@ -63,13 +63,14 @@ small{color:var(--dim);font-size:11px}
 .menu button.on::before{content:"";position:absolute;left:-6px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--warn)}
 .menu svg{width:20px;height:20px;stroke-width:1.7}
 .content{display:flex;flex-direction:column;width:var(--width);min-width:0;min-height:0}
-.content>.bar,.content>.here,.content>.columns{flex:none}
+.content>.bar,.content>.levelbar,.content>.here,.content>.columns{flex:none}
 .panel>header,.panel>.error{flex:1}
 /* filters and map under it */
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:48px;padding:0 16px;border-bottom:1px solid var(--line)}
 .chips{display:flex;gap:2px;padding:2px;border-radius:6px;background:#0f1113}
 .chips button{padding:4px 12px;border-radius:4px;font-weight:600;color:var(--dim);transition:color .18s,background-color .18s}
 .chips button:hover{color:var(--text)}.chips button.on{background:#2b3238;color:#fff}
+.levelbar{display:flex;align-items:center;gap:10px;padding:6px 16px;border-bottom:1px solid var(--line)}.levelbar .chips button{padding:3px 10px}.levelbar .export{margin-left:auto;padding:3px 10px}
 .where{margin-left:auto;align-self:center;text-align:right;line-height:1.15}.where b{display:block;font:600 12px var(--display)}.where small{font-size:10px}
 ol{list-style:none;flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
 li button.task{grid-template-columns:44px 1fr 88px 70px}
